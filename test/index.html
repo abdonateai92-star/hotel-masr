@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<script>window.BUILD_ID="2";window.BUILD_LABEL="بيلد 2 • محاكاة واقعية + اجتماع مجلس الإدارة";</script>
+<script>
+(function(){
+window.__errShown=false;
+function showErr(m){try{if(window.__errShown)return;window.__errShown=true;var d=document.createElement('div');d.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:9999;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;font:700 13px/1.6 system-ui;direction:rtl;text-align:center';d.textContent='صار خطأ في التحميل: '+m+' — صوّر الشاشة وابعتها';(document.body||document.documentElement).appendChild(d);}catch(_){}}
+window.addEventListener('error',function(e){showErr((e.message||e.type||'unknown')+(e.filename&&e.lineno?' ('+e.lineno+')':''));});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;showErr('promise: '+((r&&(r.message||r))||'unknown'));});
+})();
+</script>
+<title>مدير الفندق</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:root{--gold:#e8c96a;--gold2:#b8912f;--bg:#0b0a12;--card:#17141f;--card2:#211d2e;--line:#3a3350;--tx:#f5f0e4;--mut:#a99f8a;--good:#39d98a;--bad:#ff6b6b}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:#3d3420;border-radius:4px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 0,#221a30 0,#0b0a12 70%)}
+.screen.on{display:flex}
+.hero{margin:auto;max-width:460px;width:100%;text-align:center}
+.logo{font-size:64px}
+h1{font-size:32px;margin:8px 0;color:var(--gold)}
+.sub{color:var(--mut);margin:6px 0 18px;line-height:1.8;font-size:14px}
+.tiny{color:var(--mut);font-size:11px;margin-top:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px 18px;font-size:16px;font-weight:800;font-family:inherit;margin:8px 0;color:#241a04;cursor:pointer;background:linear-gradient(180deg,#f3d77a,#c9a23a);box-shadow:0 4px 0 #8a6b1c,0 8px 16px #e8c96a22}
+.btn.dark{background:var(--card2);color:var(--tx);border:1px solid var(--line);box-shadow:none}
+.btn.sm{width:auto;padding:8px 16px;margin:0;font-size:14px}
+.btn.xs{width:auto;padding:5px 12px;margin:0;font-size:13px;border-radius:10px}
+.btn:active{transform:translateY(2px)}
+.btn[disabled]{opacity:.35}
+input[type=text]{width:100%;background:#0d0b14;border:1px solid var(--line);border-radius:12px;color:var(--tx);padding:12px;font-size:16px;font-family:inherit;text-align:center;user-select:text;-webkit-user-select:text}
+.topbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px}
+.stat.money{color:var(--gold)}
+.spd{display:flex;gap:4px;margin-inline-start:auto}
+.spd button{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:5px 9px;font-size:13px;cursor:pointer}
+.spd button.on{background:linear-gradient(180deg,#f3d77a,#c9a23a);color:#241a04;font-weight:800}
+#viewwrap{position:relative;flex:none}
+#view{width:100%;display:block;border-radius:14px;border:1px solid var(--line);background:#0d0f0a;touch-action:none}
+#roominfo{font-size:12px;color:var(--mut);text-align:center;padding:4px 0;min-height:20px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0;flex:none}
+.tab{white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer}
+.tab.sel{background:linear-gradient(180deg,#f3d77a,#c9a23a);color:#241a04;border-color:transparent}
+.tab .bub{display:inline-block;background:#7f1d1d;color:#fff;border-radius:9px;font-size:10px;padding:1px 6px;margin-inline-start:4px}
+.pane{flex:1;overflow-y:auto;padding:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.card h3{margin:0 0 6px;font-size:14px;color:var(--gold)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;flex-wrap:wrap}
+.mut{color:var(--mut);font-size:12px;line-height:1.6}
+.pricebox{display:flex;align-items:center;justify-content:center;gap:14px}
+.pricebox button{width:44px;height:44px;border-radius:12px;border:1px solid var(--gold2);background:var(--card2);color:var(--gold);font-size:22px;font-weight:800;cursor:pointer}
+.pricebox b{font-size:22px;color:var(--gold);min-width:110px;text-align:center}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px dashed #241f33;gap:6px;flex-wrap:wrap}
+.kv:last-child{border:0}
+.good{color:var(--good)}.bad{color:var(--bad)}
+#toast{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:900;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:92%;max-width:420px}
+.tmsg{background:#241d05ee;border:1px solid var(--gold2);color:var(--tx);border-radius:12px;padding:8px 14px;font-size:13px;font-weight:700;text-align:center;animation:tin .25s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+#modal{position:fixed;inset:0;z-index:950;display:none;align-items:center;justify-content:center;background:#000a;padding:16px}
+#modal.on{display:flex}
+.mbox{background:var(--card);border:1px solid var(--gold2);border-radius:16px;padding:16px;max-width:420px;width:100%;max-height:85%;overflow-y:auto;text-align:center}
+.mbox h2{color:var(--gold);font-size:19px;margin:4px 0 10px}
+.alloc{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.alloc button{width:38px;height:38px;border-radius:10px;border:1px solid var(--gold2);background:var(--card2);color:var(--gold);font-size:18px;font-weight:800;cursor:pointer}
+.alloc b{min-width:80px;text-align:center;color:var(--gold)}
+.stars{color:var(--gold);letter-spacing:2px}
+.head{display:flex;align-items:center;gap:8px;background:#0d0b14;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
+.head .ava{font-size:22px}
+.head .inf{flex:1;text-align:start}
+.head .inf b{font-size:13px;display:block}
+.head .inf span{font-size:11px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<div id="menu" class="screen on">
+  <div class="hero">
+    <div class="logo" style="font-size:52px;color:var(--gold);font-weight:900;letter-spacing:1px">فـنـدق</div>
+    <h1>المدير العام</h1>
+    <div class="sub">إنت المدير العام لفندق صغير في مصر. تحت إيدك أقسام: الاستقبال، الهاوسكيبينج، المطبخ، قاعة المناسبات، والصيانة — عيّن رئيس لكل قسم، وجهّهم في اجتماع مجلس الإدارة كل أسبوع، وكبّر فندقك لحد ما تشتري فروع.</div>
+    <input type="text" id="hname" maxlength="20" placeholder="اسم فندقك" value="فندق النيل">
+    <button class="btn" id="bstart">افتح الفندق</button>
+    <button class="btn dark" id="bcont" style="display:none">كمّل إدارة فندقك</button>
+    <div class="tiny" id="buildline"></div>
+  </div>
+</div>
+
+<div id="game" class="screen">
+  <div class="topbar">
+    <div class="stat money">الرصيد <span id="s_money">0</span></div>
+    <div class="stat stars" id="s_stars">★</div>
+    <div class="stat">يوم <span id="s_day">1</span></div>
+    <div class="stat" id="s_clock2"><span id="s_clock">8:00</span></div>
+    <div class="spd">
+      <button id="sp0">⏸</button><button id="sp1" class="on">▶</button><button id="sp3">⏩</button>
+    </div>
+  </div>
+  <div id="viewwrap"><canvas id="view" width="720" height="470"></canvas></div>
+  <div id="roominfo">اضغط على أوضة أو على القاعة عشان تشوف تفاصيلها</div>
+  <div class="tabs">
+    <div class="tab sel" data-t="rooms">الأوض</div>
+    <div class="tab" data-t="hall">القاعة <span class="bub" id="hallbub" style="display:none">!</span></div>
+    <div class="tab" data-t="depts">الأقسام <span class="bub" id="deptbub" style="display:none">!</span></div>
+    <div class="tab" data-t="up">التطوير</div>
+  </div>
+
+  <div class="pane" id="p_rooms">
+    <div class="card">
+      <h3>سعر الليلة</h3>
+      <div class="pricebox">
+        <button id="pd">−</button>
+        <b><span id="s_price">250</span> ج</b>
+        <button id="pu">+</button>
+      </div>
+      <div class="mut" style="text-align:center">كل ما النجوم تزيد والأوضة تتطور، النزلاء يقبلوا سعر أعلى</div>
+    </div>
+    <div class="card">
+      <h3>الأوض <span class="mut" id="s_rooms"></span></h3>
+      <div id="roomlist"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="p_hall" style="display:none">
+    <div class="card">
+      <h3>قاعة المناسبات <span class="mut" id="s_halltier"></span></h3>
+      <div class="mut" id="hallstate">القاعة فاضية دلوقتي. عروض الحجز بتظهر هنا كل كام يوم.</div>
+    </div>
+    <div id="halloffer"></div>
+    <div id="hallevent"></div>
+  </div>
+
+  <div class="pane" id="p_depts" style="display:none">
+    <div class="card"><div class="mut">إنت المدير العام 👔 — كل قسم محتاج <b style="color:var(--gold)">رئيس قسم</b> تعيّنه من المرشحين. رئيس كفء = قسم شغال لوحده وكويس. المرتبات بتتخصم آخر كل يوم.</div></div>
+    <div id="deptlist"></div>
+  </div>
+
+  <div class="pane" id="p_up" style="display:none">
+    <div class="card">
+      <h3>زوّد أوضة</h3>
+      <div class="mut">أوضة جديدة في الفندق (لحد 12 أوضة)</div>
+      <div class="row"><b id="c_addroom">2500 ج</b><button class="btn sm" id="b_addroom">ابني</button></div>
+    </div>
+    <div class="card">
+      <h3>طوّر الأوض</h3>
+      <div class="mut">كل الأوض تبقى أحسن: النزلاء يدفعوا أكتر ويقبلوا سعر أعلى. المستوى الحالي: <span id="s_rtier">1</span></div>
+      <div class="row"><b id="c_rtier">4000 ج</b><button class="btn sm" id="b_rtier">طوّر</button></div>
+    </div>
+    <div class="card">
+      <h3>طوّر القاعة</h3>
+      <div class="mut">قاعة أكبر تستقبل مناسبات بميزانيات أكبر. المستوى الحالي: <span id="s_htier">1</span></div>
+      <div class="row"><b id="c_htier">3500 ج</b><button class="btn sm" id="b_htier">طوّر</button></div>
+    </div>
+    <div class="card">
+      <h3>اشتري فرع تاني</h3>
+      <div class="mut">لما تجمع فلوس كفاية تفتح فرع في مدينة تانية — جاي في النسخة الجاية إن شاء الله</div>
+      <div class="row"><b>قريباً</b><button class="btn sm" disabled>اشترِ</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+"use strict";
+// ============ المدير العام — بيلد 1 ============
+const SAVE_KEY='masiretFunduq_v1';
+const DAY_LEN=150;
+const START_HOUR=8;
+const MAX_ROOMS=12;
+const FIRST=['أحمد','محمد','محمود','مصطفى','كريم','تامر','هشام','شريف','وليد','ياسر','عمرو','حسن','إبراهيم','سيد','باهي','رامي','سارة','منى','هبة','دينا','آية','نورهان','رنا','مريم','سلمى','ياسمين','أسماء','فاطمة'];
+const FAMILY=['السيد','عبد الله','فرج','الشاذلي','مكاوي','أبو زيد','الجندي','الطاهر','حمودة','عاشور','البلتاجي','سرحان','الدسوقي','غريب','شلبي','زهران','الصعيدي','المنياوي','قنديل','بدر'];
+const EV_KINDS=[
+ {k:'فرح',icon:'💒',reqNames:['تزيين','بوفيه','صوتيات']},
+ {k:'خطوبة',icon:'💍',reqNames:['تزيين','بوفيه','صوتيات']},
+ {k:'مؤتمر شركة',icon:'💼',reqNames:['تجهيز القاعة','ضيافة','شاشات وصوت']}
+];
+const DEPTS={
+ reception:{name:'الاستقبال',icon:'',desc:'بيستقبل النزلاء وبيخلي الناس تيجي أكتر وتستنى أطول. كل رئيس + عمال استقبال.',workers:{name:'موظف استقبال',wage:200,max:3}},
+ hk:{name:'الهاوسكيبينج',icon:'',desc:'بينضفوا الأوض الوسخة. رئيس كفء = تنضيف أسرع. من غيرهم هتنضف بنفسك.',workers:{name:'عامل نظافة',wage:150,max:4}},
+ fnb:{name:'المطبخ والضيافة',icon:'',desc:'دخل روم سيرفس يومي من الأوض المحجوزة، وبيقلل تكلفة البوفيه في المناسبات.'},
+ events:{name:'تنظيم المناسبات',icon:'',desc:'بيجيب عروض حجز للقاعة بميزانيات أكبر.'},
+ maint:{name:'الصيانة',icon:'',desc:'بيصلّح الأوض العطلانة لوحده. من غيره الأعطال هتقفل الأوض لحد ما تصلّحها بفلوسك.'}
+};
+const DIR_OPTS={
+ reception:{normal:'عادي',market:'تسويق وجذب نزلاء (−300 ج/يوم إعلانات)',train:'تدريب على خدمة العملاء',cut:'تقليل تكاليف'},
+ hk:{normal:'عادي',quality:'جودة التنضيف (أبطأ لكن تقييم أعلى)',speed:'سرعة التنضيف',cut:'تقليل تكاليف'},
+ fnb:{normal:'عادي',quality:'جودة أعلى (دخل روم سيرفس أكبر)',cut:'تقليل تكاليف'},
+ events:{normal:'عادي',market:'تسويق للقاعة (عروض أكتر)',price:'رفع أسعار الحجز (ميزانيات أكبر، عروض أقل)'},
+ maint:{normal:'عادي',prev:'صيانة وقائية (−150 ج/يوم، أعطال شبه معدومة)',cut:'تقليل تكاليف'},
+ policy:{normal:'تسعير عادي',aggr:'تسعير هجومي (أسعار أعلى تقبلًا)',cons:'تسعير محافظ'}
+};
+const DEPT_KEYS=Object.keys(DEPTS);
+
+let S=null, V=null;
+let speed=1, lastTs=0;
+
+function freshState(name){return {
+ v:2, name:name||'فندق النيل', money:25000, rep:1.0, day:1, t:0.02, price:450,
+ rooms:mkRooms(6), rtier:1, htier:1,
+ depts:{reception:{head:null,workers:0},hk:{head:null,workers:0},fnb:{head:null},events:{head:null},maint:{head:null}},
+ dirs:{reception:'normal',hk:'normal',fnb:'normal',events:'normal',maint:'normal',policy:'normal'},
+ week:{rev:0,wages:0,guests:0,angry:0,eventsDone:0,startMoney:25000},
+ cands:{},
+ hall:{offer:null,event:null,nextOfferDay:2},
+ stats:{roomsInc:0,eventInc:0,fnbInc:0,wages:0,guestsServed:0,angry:0,eventsDone:0},
+ arrivals:[], morningEvent:false
+};}
+function mkRooms(n){const r=[];for(let i=0;i<n;i++)r.push({id:i,status:'ready',guest:null,nights:0,orgNights:0,cleanT:0,fixT:0});return r;}
+function save(){try{if(S)localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(_){}}
+function loadSave(){try{const j=JSON.parse(localStorage.getItem(SAVE_KEY));if(j&&j.v===2&&Array.isArray(j.rooms)&&j.depts&&j.dirs)return j;}catch(_){}return null;}
+
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const gname=()=>FIRST[ri(0,FIRST.length-1)]+' '+FAMILY[ri(0,FAMILY.length-1)];
+function hour(){return (START_HOUR+S.t*24)%24;}
+function clockStr(){const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60);return hh+':'+(mm<10?'0':'')+mm;}
+function starsStr(){let s='',f=Math.floor(S.rep+0.001);for(let i=0;i<5;i++)s+=i<f?'★':'☆';return s;}
+function toast(m,ms){const d=document.createElement('div');d.className='tmsg';d.textContent=m;$('toast').appendChild(d);setTimeout(()=>{d.style.opacity='0';d.style.transition='opacity .4s';setTimeout(()=>d.remove(),400);},ms||2600);}
+function willingness(){let w=430*(1+0.35*(S.rtier-1))*(0.75+S.rep*0.18);if(S.dirs.policy==='aggr')w*=1.12;if(S.dirs.policy==='cons')w*=0.92;return w;}
+function headOf(k){return S.depts[k].head;}
+function headSkill(k){const h=headOf(k);return h?h.skill:0;}
+function wagesToday(){
+ let w=0;
+ for(const k of DEPT_KEYS){const d=S.depts[k];let dw=0;if(d.head)dw+=d.head.salary;if(d.workers)dw+=d.workers*DEPTS[k].workers.wage;if(S.dirs[k]==='cut')dw=Math.round(dw*0.75);w+=dw;}
+ return w;
+}
+
+// ---------- candidates ----------
+function genCands(k){
+ const arr=[];
+ for(let i=0;i<3;i++){const skill=ri(1,5);arr.push({name:gname(),skill,salary:250+skill*150});}
+ S.cands[k]=arr;
+ return arr;
+}
+
+// ---------- layout ----------
+function layout(){
+ const cols=6, rows=Math.ceil(S.rooms.length/cols);
+ const rw=86, rh=64, gap=14, x0=60, y0=48;
+ const R=[];
+ for(let i=0;i<S.rooms.length;i++){
+  const c=i%cols, r=Math.floor(i/cols);
+  R.push({x:x0+c*(rw+gap), y:y0+r*(rh+gap), w:rw, h:rh});
+ }
+ return {rooms:R, hall:{x:60,y:y0+rows*(rh+gap)+18,w:280,h:120},
+         lobby:{x:360,y:y0+rows*(rh+gap)+18,w:300,h:120},
+         desk:{x:470,y:y0+rows*(rh+gap)+52,w:60,h:26},
+         door:{x:500,y:470-26,w:50,h:26}};
+}
+
+// ---------- visual walkers ----------
+function mkV(){return {walkers:[],confetti:[]};}
+function spawnWalker(tx,ty,color,onDone){V.walkers.push({x:510,y:452,tx,ty,color,speed:rnd(70,95),onDone});}
+function stepWalkers(dt){
+ for(let i=V.walkers.length-1;i>=0;i--){
+  const w=V.walkers[i], dx=w.tx-w.x, dy=w.ty-w.y, d=Math.hypot(dx,dy);
+  if(d<4){V.walkers.splice(i,1); if(w.onDone)w.onDone(); continue;}
+  const s=w.speed*dt; w.x+=dx/d*s; w.y+=dy/d*s;
+ }
+}
+
+// ---------- day ----------
+function scheduleDay(){
+ S.arrivals=[];
+ const cap=S.rooms.length;
+ let n=clamp(Math.round(2+S.rep*1.4+headSkill('reception')*0.6+S.depts.reception.workers*0.8+(S.dirs.reception==='market'?2.5:0)+rnd(0,2)),1,cap+2);
+ for(let i=0;i<n;i++)S.arrivals.push({t:rnd(0.08,0.78),name:gname(),nights:ri(1,3),state:'pending',wait:0});
+ S.arrivals.sort((a,b)=>a.t-b.t);
+ if(!S.hall.offer&&!S.hall.event&&S.day>=S.hall.nextOfferDay) genOffer();
+ if(S.day>1&&Math.random()<0.22) S.morningEvent=true;
+ for(const k of DEPT_KEYS) if(!S.depts[k].head&&!S.cands[k]) genCands(k);
+ // daily directive costs
+ if(S.dirs.reception==='market'){S.money-=300;}
+ if(S.dirs.maint==='prev'){S.money-=150;}
+}
+function genOffer(){
+ const kind=EV_KINDS[ri(0,EV_KINDS.length-1)];
+ const evBonus=1+headSkill('events')*0.07;
+ let budget=(5200*S.htier)*rnd(0.9,1.6)*evBonus;
+ if(S.dirs.events==='price')budget*=1.25;
+ budget=Math.round(budget/100)*100;
+ const req=kind.reqNames.map((n,i)=>{
+  let r=budget*0.16*rnd(0.8,1.2);
+  if(i===1)r*=1-headSkill('fnb')*0.08;
+  return Math.max(Math.round(r/50)*50,100);
+ });
+ S.hall.offer={kind:kind.k,icon:kind.icon,reqNames:kind.reqNames,budget,req,day:S.day+1};
+ $('hallbub').style.display='inline-block';
+ if($('game').classList.contains('on'))refreshUI();
+}
+function nextOfferDelay(){
+ const base=ri(2,3);
+ if(S.dirs.events==='market')return Math.max(1,base-1);
+ if(S.dirs.events==='price')return base+1;
+ return base;
+}
+function acceptOffer(){
+ const o=S.hall.offer; if(!o)return;
+ S.hall.event={kind:o.kind,icon:o.icon,reqNames:o.reqNames,budget:o.budget,req:o.req,day:o.day,alloc:[0,0,0]};
+ S.hall.offer=null; S.hall.nextOfferDay=S.day+nextOfferDelay();
+ $('hallbub').style.display='none';
+ toast('تمام! '+o.kind+' يوم '+o.day+' — جهّز القاعة من تبويب القاعة');
+}
+function declineOffer(){
+ S.hall.offer=null; S.hall.nextOfferDay=S.day+Math.max(1,nextOfferDelay()-1);
+ $('hallbub').style.display='none'; toast('رفضت العرض');
+}
+function runEvent(){
+ const e=S.hall.event; if(!e)return;
+ let sc=0; for(let i=0;i<3;i++) sc+=Math.min(e.alloc[i]/Math.max(e.req[i],1),1); sc/=3;
+ let payout=Math.round(e.budget*(0.55+0.5*sc));
+ let msg;
+ if(sc>=0.85){S.rep=clamp(S.rep+0.15,0,5);msg='المناسبة نجحت جداً! الناس بتتكلم عن فندقك 🌟';}
+ else if(sc>=0.5){S.rep=clamp(S.rep+0.03,0,5);msg='المناسبة عدت كويس.';}
+ else{payout=Math.round(payout*0.5);S.rep=clamp(S.rep-0.2,0,5);msg='المناسبة ما عجبتش العميل… دفع نص الفلوس بس 😞';}
+ S.money+=payout; S.stats.eventInc+=payout; S.stats.eventsDone++;
+ V.confetti=[]; for(let i=0;i<40;i++)V.confetti.push({x:rnd(80,320),y:rnd(210,300),vy:rnd(20,60),c:['#f3d77a','#ff6b6b','#39d98a','#4aa3ff'][ri(0,3)],t:rnd(0,2)});
+ toast(e.icon+' '+msg+' (+'+fmt(payout)+' ج)',4200);
+ S.hall.event=null;
+ refreshUI();
+}
+
+// ---------- morning events ----------
+const MORN_EV=[
+ {t:'مفتش صحة وصل الفندق 🧾',a:'ادفع 300 ج تجهيزات',b:'خاطر وخليه يعدي',
+  fa(){if(S.money>=300){S.money-=300;toast('المفتش ماشي مبسوط ✅');}else{S.rep=clamp(S.rep-0.15,0,5);toast('معندكش 300! المفتش كتب ملاحظة ❌');}},
+  fb(){if(Math.random()<0.5){toast('المفتش عدّى من غير مشاكل 😮‍💨');}else{S.rep=clamp(S.rep-0.25,0,5);S.money-=200;toast('المفتش غرّمك 200 ج وكتب ملاحظة ❌');}}},
+ {t:'وفد شركة كبير عاوز أوض الليلة 🧳',a:'استقبلهم (+3 نزلاء)',b:'اعتذرلهم',
+  fa(){for(let i=0;i<3;i++){S.arrivals.push({t:Math.min(S.t+0.01+rnd(0,0.03),0.9),name:gname(),nights:ri(1,2),state:'pending',wait:0});}toast('الوفد جاي بعد شوية 🧳');},
+  fb(){toast('اعتذرت للوفد');}},
+ {t:'ضيف مشهور عاوز يقيم عندك 📸',a:'قدمله خصم 50% (دعاية ببلاش)',b:'السعر عادي',
+  fa(){S.arrivals.push({t:Math.min(S.t+0.01,0.9),name:'الفنان '+gname(),nights:2,state:'pending',wait:0,half:true});S.rep=clamp(S.rep+0.1,0,5);toast('الضيف المشهور جاي، والدعاية ببلاش 📸');},
+  fb(){S.arrivals.push({t:Math.min(S.t+0.01,0.9),name:'الفنان '+gname(),nights:2,state:'pending',wait:0});}}
+];
+function maybeMorningEvent(){
+ if(!S.morningEvent)return; S.morningEvent=false;
+ const ev=MORN_EV[ri(0,MORN_EV.length-1)];
+ showModal('<h2>'+ev.t+'</h2><div class="mut" style="margin-bottom:12px">إيه قرارك يا مدير؟</div>'+
+  '<button class="btn" id="me_a">'+ev.a+'</button><button class="btn dark" id="me_b">'+ev.b+'</button>');
+ $('me_a').onclick=()=>{closeModal();ev.fa();refreshUI();};
+ $('me_b').onclick=()=>{closeModal();ev.fb();refreshUI();};
+}
+
+// ---------- guests ----------
+function tryArrivals(dt){
+ const L=layout();
+ const patience=10*(1+headSkill('reception')*0.15+S.depts.reception.workers*0.1+(S.dirs.reception==='train'?0.5:0));
+ for(const a of S.arrivals){
+  if(a.state==='pending'&&S.t>=a.t){
+   a.state='waiting';
+   spawnWalker(L.desk.x+30,L.desk.y-10,'#c9b58a',null);
+   toast('🧳 '+a.name+' عاوز أوضة لـ'+a.nights+(a.nights>1?' ليالي':' ليلة'));
+  }
+  if(a.state==='waiting'){
+   a.wait+=dt;
+   const room=S.rooms.find(r=>r.status==='ready');
+   const wl=willingness()*(a.half?0.5:1);
+   const accepts=S.price<=wl*rnd(0.85,1.25);
+   if(room&&accepts){
+    room.status='occupied'; room.guest=a; room.nights=a.nights; room.orgNights=a.nights; a.state='in';
+    const rl=L.rooms[room.id];
+    spawnWalker(rl.x+rl.w/2,rl.y+rl.h+6,'#7fb8ff',null);
+    S.stats.guestsServed++;
+    refreshUI();
+   }else if(room&&!accepts){
+    a.state='gone'; S.rep=clamp(S.rep-0.03,0,5); S.stats.angry++;
+    toast('💸 '+a.name+' لقى السعر غالي ومشي');
+    refreshUI();
+   }else if(a.wait>patience){
+    a.state='gone'; S.rep=clamp(S.rep-0.06,0,5); S.stats.angry++;
+    toast('😠 '+a.name+' استنى كتير ومشي — مفيش أوضة نضيفة!');
+    refreshUI();
+   }
+  }
+ }
+}
+function doCheckouts(){
+ for(const r of S.rooms){
+  if(r.status==='occupied'){
+   r.nights--;
+   if(r.nights<=0){
+    const payTotal=Math.round(S.price*(1+0.35*(S.rtier-1))*((r.guest&&r.guest.half)?0.5:1)*(r.orgNights||1));
+    S.money+=payTotal; S.stats.roomsInc+=payTotal;
+    if(Math.random()<(S.dirs.hk==='quality'?0.9:0.75))S.rep=clamp(S.rep+0.04,0,5);
+    r.guest=null; r.nights=0; r.orgNights=0;
+    // breakdown chance
+    const brChance=S.dirs.maint==='prev'?0.005:(headOf('maint')?0.03:0.08);
+    if(Math.random()<brChance){r.status='broken';r.fixT=headOf('maint')?20:0;if(headOf('maint'))toast('🔧 أوضة '+(r.id+1)+' عطلت والصيانة بتصلحها');else toast('⚠️ أوضة '+(r.id+1)+' عطلت! محتاجة صيانة');}
+    else r.status='dirty';
+   }
+  }
+ }
+}
+function stepCleaning(dt){
+ const cleanSpeed=(1+headSkill('hk')*0.12)*(S.dirs.hk==='speed'?1.5:(S.dirs.hk==='quality'?0.7:1));
+ const fixSpeed=1+headSkill('maint')*0.1;
+ for(const r of S.rooms){
+  if(r.status==='cleaning'){
+   r.cleanT-=dt*cleanSpeed;
+   if(r.cleanT<=0){r.status='ready';refreshUI();}
+  }
+  if(r.status==='broken'&&headOf('maint')){
+   r.fixT-=dt*fixSpeed;
+   if(r.fixT<=0){r.status='dirty';toast('🔧 الصيانة خلّصت أوضة '+(r.id+1)+' — محتاجة تنضيف');refreshUI();}
+  }
+ }
+ // housekeeping staff auto-assign (needs at least workers or head)
+ const capacity=S.depts.hk.workers+(headOf('hk')?1:0);
+ const busy=S.rooms.filter(r=>r.status==='cleaning'&&r.byStaff).length;
+ let free=capacity-busy;
+ if(free>0){
+  for(const r of S.rooms){
+   if(free<=0)break;
+   if(r.status==='dirty'){r.status='cleaning';r.cleanT=14;r.byStaff=true;free--;}
+  }
+ }
+}
+function manualFix(id){
+ const r=S.rooms[id];
+ if(r&&r.status==='broken'&&!headOf('maint')){
+  if(S.money<100){toast('مفيش فلوس كفاية للصيانة (100 ج)');return;}
+  S.money-=100; r.status='dirty'; toast('🔧 اتصلحت أوضة '+(id+1)+' (−100 ج) — محتاجة تنضيف'); refreshUI();
+ }
+}
+// F&B daily income at night
+function fnbIncome(){
+ const occ=S.rooms.filter(r=>r.status==='occupied').length;
+ let inc=occ*45*headSkill('fnb');
+ if(S.dirs.fnb==='quality')inc=Math.round(inc*1.5);
+ if(S.dirs.fnb==='cut')inc=Math.round(inc*0.8);
+ if(inc>0){S.money+=inc;S.stats.fnbInc+=inc;}
+}
+
+// ---------- modal ----------
+function showModal(html){$('mbox').innerHTML=html;$('modal').classList.add('on');speed=0;syncSpd();}
+function closeModal(){$('modal').classList.remove('on');if(speed===0){speed=1;syncSpd();}}
+
+// ---------- night ----------
+function nightSummary(){
+ fnbIncome();
+ const wages=wagesToday();
+ S.money-=wages; S.stats.wages+=wages;
+ const dayRev=S.stats.roomsInc+S.stats.eventInc+S.stats.fnbInc;
+ const net=dayRev-wages;
+ S.week.rev+=dayRev; S.week.wages+=wages; S.week.guests+=S.stats.guestsServed; S.week.angry+=S.stats.angry; S.week.eventsDone+=S.stats.eventsDone;
+ save();
+ const meetDue=(S.day-1)%7===0;
+ showModal(
+  '<h2>تقرير يوم '+(S.day-1)+'</h2>'+
+  '<div class="kv"><span>دخل الأوض</span><b class="good">+'+fmt(S.stats.roomsInc)+' ج</b></div>'+
+  '<div class="kv"><span>دخل القاعة</span><b class="good">+'+fmt(S.stats.eventInc)+' ج</b></div>'+
+  '<div class="kv"><span>دخل المطبخ (روم سيرفس)</span><b class="good">+'+fmt(S.stats.fnbInc)+' ج</b></div>'+
+  '<div class="kv"><span>مرتبات</span><b class="bad">−'+fmt(wages)+' ج</b></div>'+
+  '<div class="kv"><span>الصافي</span><b class="'+(net>=0?'good':'bad')+'">'+(net>=0?'+':'')+fmt(net)+' ج</b></div>'+
+  '<div class="kv"><span>نزلاء اتخدموا</span><b>'+S.stats.guestsServed+'</b></div>'+
+  '<div class="kv"><span>نزلاء زعلوا ومشيوا</span><b>'+S.stats.angry+'</b></div>'+
+  '<div class="mut" style="margin:8px 0">التقييم: <span class="stars">'+starsStr()+'</span></div>'+
+  '<button class="btn" id="ns_ok">'+(meetDue?'لاجتماع مجلس الإدارة ←':'ابدأ يوم جديد')+'</button>');
+ S.stats.roomsInc=0;S.stats.eventInc=0;S.stats.fnbInc=0;S.stats.guestsServed=0;S.stats.angry=0;S.stats.eventsDone=0;
+ $('ns_ok').onclick=()=>{closeModal();if(meetDue)boardMeeting();else refreshUI();};
+}
+
+// ---------- board meeting ----------
+function boardMeeting(){
+ const w=S.week;
+ const profit=w.rev-w.wages;
+ const occ=Math.round(100*S.rooms.filter(r=>r.status==='occupied').length/Math.max(S.rooms.length,1));
+ let html='<h2>اجتماع مجلس الإدارة — الأسبوع '+Math.ceil((S.day-1)/7)+'</h2>'+
+  '<div class="mut" style="margin-bottom:8px">أرقام الأسبوع اللي فات يا فندم:</div>'+
+  '<div class="kv"><span>إجمالي الإيراد</span><b class="good">+'+fmt(w.rev)+' ج</b></div>'+
+  '<div class="kv"><span>المرتبات</span><b class="bad">−'+fmt(w.wages)+' ج</b></div>'+
+  '<div class="kv"><span>صافي الأسبوع</span><b class="'+(profit>=0?'good':'bad')+'">'+(profit>=0?'+':'')+fmt(profit)+' ج</b></div>'+
+  '<div class="kv"><span>نزلاء</span><b>'+w.guests+'</b></div>'+
+  '<div class="kv"><span>مناسبات في القاعة</span><b>'+w.eventsDone+'</b></div>'+
+  '<div class="kv"><span>التقييم دلوقتي</span><b class="stars">'+starsStr()+'</b></div>'+
+  '<div class="mut" style="margin:10px 0 4px;text-align:right"><b style="color:var(--gold)">توجيهاتك للأسبوع الجاي:</b></div>';
+ for(const k of DEPT_KEYS){
+  const h=headOf(k);
+  html+='<div class="row" style="margin:4px 0"><span style="font-size:13px">'+DEPTS[k].name+(h?' ('+h.name+')':' <small class="bad">(مفيش رئيس)</small>')+'</span>'+
+   '<select data-dir="'+k+'" style="max-width:52%;font-size:12px;padding:6px">'+
+   Object.entries(DIR_OPTS[k]).map(([v,l])=>'<option value="'+v+'"'+(S.dirs[k]===v?' selected':'')+'>'+l+'</option>').join('')+
+   '</select></div>';
+ }
+ html+='<div class="row" style="margin:4px 0"><span style="font-size:13px">سياسة التسعير</span>'+
+  '<select data-dir="policy" style="max-width:52%;font-size:12px;padding:6px">'+
+  Object.entries(DIR_OPTS.policy).map(([v,l])=>'<option value="'+v+'"'+(S.dirs.policy===v?' selected':'')+'>'+l+'</option>').join('')+
+  '</select></div>';
+ html+='<button class="btn" id="bm_ok" style="margin-top:10px">اعتمد التوجيهات وابدأ الأسبوع</button>';
+ showModal(html);
+ $('bm_ok').onclick=()=>{
+  document.querySelectorAll('[data-dir]').forEach(s=>{S.dirs[s.dataset.dir]=s.value;});
+  S.week={rev:0,wages:0,guests:0,angry:0,eventsDone:0,startMoney:S.money};
+  save(); closeModal(); refreshUI();
+  toast('اتعتمدت توجيهات المجلس للأسبوع الجديد');
+ };
+}
+
+// ---------- loop ----------
+function tick(dt){
+ const gdt=dt*speed/DAY_LEN;
+ const prevT=S.t;
+ S.t+=gdt;
+ if(prevT<0.085&&S.t>=0.085) doCheckouts();
+ if(S.hall.event&&S.hall.event.day===S.day&&prevT<0.46&&S.t>=0.46) runEvent();
+ if(prevT<0.042&&S.t>=0.042) maybeMorningEvent();
+ if(S.t>=1){
+  S.t-=1; S.day++;
+  nightSummary();
+  scheduleDay();
+  save();
+ }
+ tryArrivals(dt*speed);
+ stepCleaning(dt*speed);
+ stepWalkers(dt*speed);
+ for(let i=V.confetti.length-1;i>=0;i--){const c=V.confetti[i];c.y+=c.vy*dt*speed;c.t-=dt*speed;if(c.t<=0)V.confetti.splice(i,1);}
+ if(clockStr()!==$('s_clock').textContent){$('s_clock').textContent=clockStr();$('s_day').textContent=S.day;}
+}
+
+// ---------- render ----------
+const cv=$('view'), cx=cv.getContext('2d');
+function draw(){
+ const L=layout();
+ cx.clearRect(0,0,720,470);
+ cx.fillStyle='#2b2620'; cx.fillRect(0,0,720,470);
+ cx.fillStyle='#33383f'; cx.fillRect(0,430,720,40);
+ cx.strokeStyle='#e8c96a55'; cx.setLineDash([14,12]); cx.beginPath(); cx.moveTo(0,450); cx.lineTo(720,450); cx.stroke(); cx.setLineDash([]);
+ // building floor slab + walls
+ cx.fillStyle='#c9bda6'; cx.strokeStyle='#5a5348'; cx.lineWidth=3;
+ cx.beginPath(); cx.roundRect(30,10,660,415,4); cx.fill(); cx.stroke();
+ cx.fillStyle='#3a342c'; cx.font='bold 18px Tahoma'; cx.textAlign='center';
+ cx.fillText(S.name+'   '+starsStr(),360,32);
+ for(let i=0;i<S.rooms.length;i++){
+  const r=S.rooms[i], b=L.rooms[i];
+  let edge='#2e7d4f',floor='#ddd3c0',label='فاضية';
+  if(r.status==='occupied'){edge='#2f5d8a';floor='#d7dce4';label='محجوزة '+r.nights+'ل';}
+  else if(r.status==='dirty'){edge='#a03a3a';floor='#e0cfc0';label='تحتاج تنضيف';}
+  else if(r.status==='cleaning'){edge='#8a7320';floor='#e6dcc4';label='جاري التنضيف';}
+  else if(r.status==='broken'){edge='#8a5a20';floor='#cfc8bc';label='عطلانة';}
+  cx.fillStyle=floor; cx.strokeStyle='#5a5348'; cx.lineWidth=2;
+  cx.beginPath(); cx.roundRect(b.x,b.y,b.w,b.h,2); cx.fill(); cx.stroke();
+  // bed
+  cx.fillStyle='#f2ede2'; cx.strokeStyle=edge; cx.lineWidth=1.5;
+  cx.beginPath(); cx.roundRect(b.x+6,b.y+8,26,b.h-16,3); cx.fill(); cx.stroke();
+  cx.fillStyle=edge; cx.fillRect(b.x+8,b.y+10,8,12); // pillow
+  // door gap
+  cx.fillStyle='#8a7f6d'; cx.fillRect(b.x+b.w-10,b.y+b.h-4,10,4);
+  cx.fillStyle='#3a342c'; cx.font='bold 11px Tahoma';
+  cx.fillText('أوضة '+(i+1),b.x+b.w/2+10,b.y+20);
+  cx.font='10px Tahoma'; cx.fillStyle=edge;
+  cx.fillText(label,b.x+b.w/2+10,b.y+38);
+  if(S.rtier>1){cx.fillStyle='#8a7320';cx.font='9px Tahoma';cx.fillText('★'.repeat(S.rtier),b.x+b.w/2+10,b.y+52);}
+ }
+ const e=S.hall.event, evToday=e&&e.day===S.day;
+ cx.fillStyle=evToday?'#e8dfc8':'#d3c8b2';
+ cx.strokeStyle='#5a5348'; cx.lineWidth=2;
+ cx.beginPath(); cx.roundRect(L.hall.x,L.hall.y,L.hall.w,L.hall.h,3); cx.fill(); cx.stroke();
+ // round tables
+ for(let i=0;i<6;i++){const tx=L.hall.x+35+(i%3)*105, ty=L.hall.y+48+Math.floor(i/3)*52;
+  cx.fillStyle='#f2ede2'; cx.strokeStyle=evToday?'#8a7320':'#8a7f6d'; cx.lineWidth=1.5;
+  cx.beginPath(); cx.arc(tx,ty,14,0,7); cx.fill(); cx.stroke();}
+ cx.fillStyle='#3a342c'; cx.font='bold 13px Tahoma';
+ cx.fillText('قاعة المناسبات',L.hall.x+L.hall.w/2,L.hall.y+20);
+ cx.font='10px Tahoma'; cx.fillStyle='#5a5348';
+ cx.fillText(evToday?e.kind+' الليلة':(e?e.kind+' يوم '+e.day:'فاضية')+' • مستوى '+S.htier,L.hall.x+L.hall.w/2,L.hall.y+L.hall.h-8);
+ if(evToday&&hour()>=18){
+  for(let i=0;i<6;i++){cx.fillStyle=['#c9a23a','#a03a3a','#2e7d4f','#2f5d8a'][i%4];cx.beginPath();cx.arc(L.hall.x+20+i*((L.hall.w-40)/5),L.hall.y+6,3,0,7);cx.fill();}
+ }
+ // lobby
+ cx.fillStyle='#ddd3c0'; cx.strokeStyle='#5a5348';
+ cx.beginPath(); cx.roundRect(L.lobby.x,L.lobby.y,L.lobby.w,L.lobby.h,3); cx.fill(); cx.stroke();
+ cx.fillStyle='#3a342c'; cx.font='bold 12px Tahoma';
+ cx.fillText('اللوبي والاستقبال',L.lobby.x+L.lobby.w/2,L.lobby.y+18);
+ // sofas
+ cx.fillStyle='#8a5a3a';cx.beginPath();cx.roundRect(L.lobby.x+16,L.lobby.y+34,46,18,4);cx.fill();cx.beginPath();cx.roundRect(L.lobby.x+16,L.lobby.y+62,46,18,4);cx.fill();
+ // desk
+ cx.fillStyle='#6d5a34'; cx.beginPath(); cx.roundRect(L.desk.x,L.desk.y,L.desk.w,L.desk.h,3); cx.fill();
+ const waiting=S.arrivals.filter(a=>a.state==='waiting').length;
+ if(waiting>0){cx.fillStyle='#8a5a20';cx.font='bold 11px Tahoma';cx.fillText('مستنيين: '+waiting,L.lobby.x+L.lobby.w/2,L.lobby.y+42);}
+ cx.fillStyle='#2b2620'; cx.fillRect(L.door.x,L.door.y-8,L.door.w,L.door.h);
+ cx.strokeStyle='#c9a23a'; cx.strokeRect(L.door.x,L.door.y-8,L.door.w,L.door.h);
+ for(const w of V.walkers){
+  cx.fillStyle=w.color; cx.beginPath(); cx.arc(w.x,w.y,6,0,7); cx.fill();
+  cx.fillStyle='#2b2620'; cx.beginPath(); cx.arc(w.x,w.y-2,2.2,0,7); cx.fill();
+ }
+ for(const c of V.confetti){cx.fillStyle=c.c;cx.fillRect(c.x,c.y,4,6);}
+ const h=hour();
+ if(h<6||h>=18.5){cx.fillStyle='rgba(20,20,40,0.32)';cx.fillRect(0,0,720,470);}
+}
+
+// ---------- UI ----------
+function deptCard(k){
+ const d=S.depts[k], D=DEPTS[k];
+ let inner='<div class="card"><h3>'+D.name+'</h3><div class="mut">'+D.desc+'</div>';
+ if(d.head){
+  inner+='<div class="head"><div class="ava">👔</div><div class="inf"><b>'+d.head.name+'</b><span>'+'★'.repeat(d.head.skill)+' • '+fmt(d.head.salary)+' ج/يوم</span></div><button class="btn xs dark" data-fire="'+k+'">استغنى</button></div>';
+  inner+='<div class="mut" style="margin-top:4px">توجيه المجلس الحالي: <b style="color:var(--gold)">'+DIR_OPTS[k][S.dirs[k]]+'</b></div>';
+ } else {
+  const cands=S.cands[k]||genCands(k);
+  inner+='<div class="mut" style="margin-top:6px">المرشحون لرئاسة القسم:</div>';
+  cands.forEach((c,i)=>{
+   inner+='<div class="head"><div class="ava">🧑‍💼</div><div class="inf"><b>'+c.name+'</b><span>'+'★'.repeat(c.skill)+' • '+fmt(c.salary)+' ج/يوم</span></div><button class="btn xs" data-hire="'+k+'|'+i+'">عيّن</button></div>';
+  });
+ }
+ if(D.workers){
+  inner+='<div class="row" style="margin-top:8px"><b>'+D.workers.name+': '+d.workers+'</b><span><button class="btn xs" data-wk="'+k+'|1">+ عيّن</button> <button class="btn xs dark" data-wk="'+k+'|-1">− استغنى</button></span></div>';
+  inner+='<div class="mut">مرتب الواحد: '+fmt(D.workers.wage)+' ج/يوم</div>';
+ }
+ inner+='</div>';
+ return inner;
+}
+function refreshUI(){
+ $('s_money').textContent=fmt(S.money)+' ج';
+ $('s_stars').textContent=starsStr();
+ $('s_price').textContent=fmt(S.price);
+ const counts={ready:0,occupied:0,dirty:0,cleaning:0,broken:0};
+ S.rooms.forEach(r=>counts[r.status]++);
+ $('s_rooms').textContent='('+counts.ready+' فاضية • '+counts.occupied+' محجوزة • '+counts.dirty+' وسخة'+(counts.broken?' • '+counts.broken+' عطلانة':'')+')';
+ $('roomlist').innerHTML=S.rooms.map(r=>{
+  const stF={ready:()=>'<span class="good">فاضية ✅</span>',
+   occupied:()=>'<span style="color:#4aa3ff">محجوزة — '+r.guest.name+' ('+r.nights+' ليلة)</span>',
+   dirty:()=>'<span class="bad">محتاجة تنضيف 🧹</span>',
+   cleaning:()=>'<span style="color:#f3d77a">بتتنضف…</span>',
+   broken:()=>'<span style="color:#ff9f43">عطلانة — تحتاج صيانة</span>'};
+  const st=stF[r.status]();
+  let btn='';
+  if(r.status==='dirty')btn='<button class="btn xs" data-clean="'+r.id+'">نضفها</button>';
+  if(r.status==='broken'&&!headOf('maint'))btn='<button class="btn xs" data-fix="'+r.id+'">صلّحها (350 ج)</button>';
+  return '<div class="kv"><span>أوضة '+(r.id+1)+'</span><span>'+st+' '+btn+'</span></div>';
+ }).join('');
+ document.querySelectorAll('[data-clean]').forEach(b=>b.onclick=()=>manualClean(+b.dataset.clean));
+ document.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>manualFix(+b.dataset.fix));
+ // hall
+ $('s_halltier').textContent='(مستوى '+S.htier+')';
+ const o=S.hall.offer, e=S.hall.event;
+ if(o){
+  $('halloffer').innerHTML='<div class="card" style="border-color:var(--gold2)"><h3>عرض حجز جديد '+o.icon+'</h3>'+
+   '<div class="mut">'+o.kind+' — يوم '+o.day+' — ميزانية العميل: <b style="color:var(--gold)">'+fmt(o.budget)+' ج</b></div>'+
+   '<div class="mut">المتطلبات المتوقعة: '+o.reqNames.map((n,i)=>n+' ~'+fmt(o.req[i])+' ج').join(' • ')+'</div>'+
+   '<div class="row" style="margin-top:8px"><button class="btn sm" id="hall_yes">اقبل الحجز</button><button class="btn sm dark" id="hall_no">ارفض</button></div></div>';
+  $('hall_yes').onclick=()=>{acceptOffer();refreshUI();};
+  $('hall_no').onclick=()=>{declineOffer();refreshUI();};
+ } else $('halloffer').innerHTML='';
+ if(e){
+  const spent=e.alloc.reduce((a,b)=>a+b,0);
+  $('hallevent').innerHTML='<div class="card"><h3>تجهيز '+e.icon+' '+e.kind+' — يوم '+e.day+'</h3>'+
+   '<div class="mut">المناسبة بتتعمل الساعة 7 مساءً يوم '+e.day+'. اصرف على التجهيز قبلها (بيتحسم من فلوسك دلوقتي):</div>'+
+   e.reqNames.map((n,i)=>'<div class="alloc"><span>'+n+' <small class="mut">(متوقع ~'+fmt(e.req[i])+')</small></span><span><button data-al="'+i+'|-100">−</button> <b>'+fmt(e.alloc[i])+' ج</b> <button data-al="'+i+'|100">+</button></span></div>').join('')+
+   '<div class="mut">إجمالي الصرف: <b style="color:var(--gold)">'+fmt(spent)+' ج</b></div></div>';
+  document.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{
+   const parts=b.dataset.al.split('|'); const ni=+parts[0], dd=+parts[1];
+   const nv=clamp(e.alloc[ni]+dd,0,99999);
+   const diff=nv-e.alloc[ni];
+   if(diff>0&&S.money<diff){toast('مفيش فلوس كفاية!');return;}
+   e.alloc[ni]=nv; S.money-=diff; refreshUI();
+  });
+ } else $('hallevent').innerHTML='';
+ $('hallstate').textContent=o?'في عرض حجز مستني ردك 👇':(e?('محجوزة لـ'+e.kind+' يوم '+e.day):'القاعة فاضية دلوقتي. عروض الحجز بتظهر هنا كل كام يوم.');
+ // depts
+ $('deptlist').innerHTML=DEPT_KEYS.map(deptCard).join('');
+ const anyCands=DEPT_KEYS.some(k=>!S.depts[k].head);
+ document.querySelectorAll('[data-hire]').forEach(b=>b.onclick=()=>{
+  const parts=b.dataset.hire.split('|'); const k=parts[0], i=+parts[1];
+  const c=(S.cands[k]||[])[i]; if(!c)return;
+  S.depts[k].head=c; S.cands[k]=null;
+  toast('👔 '+c.name+' بقى رئيس قسم '+DEPTS[k].name);
+  refreshUI();
+ });
+ document.querySelectorAll('[data-fire]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.fire;
+  const h=S.depts[k].head; S.depts[k].head=null; genCands(k);
+  toast('استغنيت عن '+h.name+' — في مرشحين جداد');
+  refreshUI();
+ });
+ document.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{
+  const parts=b.dataset.wk.split('|'); const k=parts[0], d=+parts[1];
+  const D=DEPTS[k].workers;
+  S.depts[k].workers=clamp(S.depts[k].workers+d,0,D.max);
+  refreshUI();
+ });
+ // upgrades
+ const cAdd=2500+500*S.rooms.length;
+ $('c_addroom').textContent=fmt(cAdd)+' ج';
+ $('b_addroom').disabled=S.rooms.length>=MAX_ROOMS||S.money<cAdd;
+ $('s_rtier').textContent=S.rtier; $('c_rtier').textContent=fmt(4000*S.rtier)+' ج';
+ $('b_rtier').disabled=S.rtier>=3||S.money<4000*S.rtier;
+ $('s_htier').textContent=S.htier; $('c_htier').textContent=fmt(3500*S.htier)+' ج';
+ $('b_htier').disabled=S.htier>=3||S.money<3500*S.htier;
+ // wages preview in rooms tab title area? put in depts hint bubble
+ $('deptbub').style.display=anyCands?'inline-block':'none';
+}
+function manualClean(id){
+ const r=S.rooms[id];
+ if(r&&r.status==='dirty'){r.status='cleaning';r.cleanT=10;r.byStaff=false;toast('🧹 بينضفوا أوضة '+(id+1));refreshUI();}
+}
+
+// ---------- input ----------
+cv.addEventListener('pointerdown',ev=>{
+ const r0=cv.getBoundingClientRect();
+ const x=(ev.clientX-r0.left)*(720/r0.width), y=(ev.clientY-r0.top)*(470/r0.height);
+ const L=layout();
+ for(let i=0;i<S.rooms.length;i++){
+  const b=L.rooms[i];
+  if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){
+   const r=S.rooms[i];
+   const stF={ready:()=>'فاضية وجاهزة ✅',occupied:()=>'محجوزة: '+r.guest.name+' — باقي '+r.nights+' ليلة',dirty:()=>'وسخة — بتتنضف دلوقتي',cleaning:()=>'بتتنضف دلوقتي…',broken:()=>headOf('maint')?'عطلانة — الصيانة شغالة عليها':'عطلانة — اضغط تاني عشان تصلّحها بـ350 ج'};
+   const st=stF[r.status]();
+   $('roominfo').textContent='أوضة '+(i+1)+': '+st;
+   if(r.status==='dirty')manualClean(i);
+   else if(r.status==='broken'&&!headOf('maint'))manualFix(i);
+   return;
+  }
+ }
+ if(x>=L.hall.x&&x<=L.hall.x+L.hall.w&&y>=L.hall.y&&y<=L.hall.y+L.hall.h){
+  $('roominfo').textContent='القاعة: '+(S.hall.event?'محجوزة ('+S.hall.event.kind+')':'فاضية')+' — التفاصيل في تبويب القاعة';
+  switchTab('hall');
+ }
+});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchTab(t.dataset.t));
+function switchTab(t){
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('sel',x.dataset.t===t));
+ ['rooms','hall','depts','up'].forEach(k=>$('p_'+k).style.display=k===t?'block':'none');
+ if(t==='hall')$('hallbub').style.display='none';
+}
+$('pd').onclick=()=>{S.price=Math.max(100,S.price-50);refreshUI();};
+$('pu').onclick=()=>{S.price=Math.min(2000,S.price+50);refreshUI();};
+$('b_addroom').onclick=()=>{const c=2500+500*S.rooms.length;if(S.money>=c&&S.rooms.length<MAX_ROOMS){S.money-=c;S.rooms.push({id:S.rooms.length,status:'ready',guest:null,nights:0,orgNights:0,cleanT:0,fixT:0});toast('🛏️ أوضة جديدة اتبنت!');refreshUI();}};
+$('b_rtier').onclick=()=>{const c=4000*S.rtier;if(S.money>=c&&S.rtier<3){S.money-=c;S.rtier++;toast('⭐ الأوض بقت أحسن!');refreshUI();}};
+$('b_htier').onclick=()=>{const c=3500*S.htier;if(S.money>=c&&S.htier<3){S.money-=c;S.htier++;toast('🎊 القاعة بقت أكبر!');refreshUI();}};
+function syncSpd(){[['sp0',0],['sp1',1],['sp3',3]].forEach(([id,v])=>$(id).classList.toggle('on',speed===v));}
+$('sp0').onclick=()=>{speed=0;syncSpd();};
+$('sp1').onclick=()=>{speed=1;syncSpd();};
+$('sp3').onclick=()=>{speed=3;syncSpd();};
+
+// ---------- start ----------
+function startGame(state){
+ S=state; V=mkV();
+ for(const k of DEPT_KEYS) if(!S.depts[k].head&&!S.cands[k]) genCands(k);
+ scheduleDay();
+ $('menu').classList.remove('on'); $('game').classList.add('on');
+ refreshUI(); syncSpd();
+ lastTs=performance.now();
+ requestAnimationFrame(loop);
+}
+function loop(ts){
+ const dt=Math.min((ts-lastTs)/1000,0.1); lastTs=ts;
+ if(S&&speed>0)tick(dt);
+ if(S)draw();
+ requestAnimationFrame(loop);
+}
+$('bstart').onclick=()=>{
+ const name=($('hname').value||'').trim()||'فندق النيل';
+ startGame(freshState(name));
+ toast('مبروك يا مدير! أول يوم في '+name+' 🏨');
+};
+$('bcont').onclick=()=>{const j=loadSave();if(j)startGame(j);};
+const sv=loadSave();
+if(sv){$('bcont').style.display='block';$('hname').value=sv.name;}
+$('buildline').textContent=window.BUILD_LABEL;
+window.addEventListener('beforeunload',save);
+window.GAME={get S(){return S;},start:(n)=>startGame(freshState(n)),setSpeed:v=>{speed=v;syncSpd();},save,refresh:()=>refreshUI()};
+</script>
+</body>
+</html>
