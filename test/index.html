@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<script>window.BUILD_ID="19";window.BUILD_LABEL="بيلد 19 • فروع الفندق + خامات أحسن";</script>
+<script>window.BUILD_ID="20";window.BUILD_LABEL="بيلد 20 • المواسم";</script>
 <script>
 (function(){
 window.__errShown=false;
@@ -154,6 +154,7 @@ body.fs3d #gl3dhint{top:14px}
   </div>
 
   <div class="pane" id="p_rooms">
+    <div class="card" id="seasoncard"></div>
     <div class="card">
       <h3>سعر الليلة</h3>
       <div class="pricebox">
@@ -282,7 +283,7 @@ function hour(){return (START_HOUR+S.t*24)%24;}
 function clockStr(){const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60);return hh+':'+(mm<10?'0':'')+mm;}
 function starsStr(){let s='',f=Math.floor(S.rep+0.001);for(let i=0;i<5;i++)s+=i<f?'★':'☆';return s;}
 function toast(m,ms){const d=document.createElement('div');d.className='tmsg';d.textContent=m;$('toast').appendChild(d);setTimeout(()=>{d.style.opacity='0';d.style.transition='opacity .4s';setTimeout(()=>d.remove(),400);},ms||2600);}
-function willingness(){let w=430*(1+0.35*(S.rtier-1))*(0.75+S.rep*0.18);if(S.dirs.policy==='aggr')w*=1.12;if(S.dirs.policy==='cons')w*=0.92;return w;}
+function willingness(){let w=430*(1+0.35*(S.rtier-1))*(0.75+S.rep*0.18)*(typeof seasonMul==='function'?(0.9+0.1*seasonMul('main')):1);if(S.dirs.policy==='aggr')w*=1.12;if(S.dirs.policy==='cons')w*=0.92;return w;}
 function headOf(k){return S.depts[k].head;}
 function headSkill(k){const h=headOf(k);return h?h.skill:0;}
 function wagesToday(){
@@ -329,7 +330,7 @@ function stepWalkers(dt){
 function scheduleDay(){
  S.arrivals=[];
  const cap=S.rooms.length;
- let n=clamp(Math.round(2+S.rep*1.4+headSkill('reception')*0.6+S.depts.reception.workers*0.8+(S.dirs.reception==='market'?2.5:0)+rnd(0,2)),1,cap+2);
+ let n=clamp(Math.round((2+S.rep*1.4+headSkill('reception')*0.6+S.depts.reception.workers*0.8+(S.dirs.reception==='market'?2.5:0)+rnd(0,2))*seasonMul('main')),1,cap+2);
  for(let i=0;i<n;i++)S.arrivals.push({t:rnd(0.08,0.78),name:gname(),nights:ri(1,3),state:'pending',wait:0});
  S.arrivals.sort((a,b)=>a.t-b.t);
  if(!S.hall.offer&&!S.hall.event&&S.day>=S.hall.nextOfferDay) genOffer();
@@ -501,6 +502,19 @@ function fnbIncome(){
 function showModal(html){$('mbox').innerHTML=html;$('modal').classList.add('on');speed=0;syncSpd();}
 function closeModal(){$('modal').classList.remove('on');if(speed===0){speed=1;syncSpd();}}
 
+// ---------- seasons ----------
+const SEASONS=[
+ {k:'summer',name:'الصيف',icon:'☀️',main:0.9,alex:1.45,luxor:0.6,sharm:0.9,tip:'مصطافين في إسكندرية، والأقصر هادية'},
+ {k:'autumn',name:'الخريف',icon:'🍂',main:1.0,alex:0.95,luxor:0.9,sharm:1.1,tip:'موسم متوسط'},
+ {k:'winter',name:'الشتا',icon:'❄️',main:1.15,alex:0.65,luxor:1.45,sharm:1.3,tip:'سياحة الأقصر وشرم في قمتها'},
+ {k:'spring',name:'الربيع',icon:'🌸',main:1.1,alex:1.05,luxor:1.1,sharm:1.1,tip:'جو حلو ونزلاء أكتر'}
+];
+const SEASON_LEN=14;
+function seasonIdx(day){return Math.floor(((day||S.day)-1)/SEASON_LEN)%4;}
+function curSeason(){return SEASONS[seasonIdx(S.day)];}
+function seasonMul(city){return curSeason()[city||'main']||1;}
+function seasonDaysLeft(){return SEASON_LEN-((S.day-1)%SEASON_LEN);}
+
 // ---------- branches ----------
 const BR_CITIES={
  alex:{name:'فرع الإسكندرية',blurb:'على الكورنيش، سياحة صيف ومصطافين',cost:120000,rooms:20,price:480,minRep:2},
@@ -551,6 +565,7 @@ function brCard(b){
  }
  h+='<div class="row" style="margin-top:8px"><span style="font-size:13px">توجيه الفرع</span><select data-brdir="'+b.id+'" style="max-width:58%;font-size:12px;padding:6px">'+Object.entries(BR_DIRS).map(([v,l])=>'<option value="'+v+'"'+(b.dir===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div>';
  const L=b.last;
+ h+='<div class="kv"><span>الموسم دلوقتي</span><b>'+curSeason().icon+' x'+seasonMul(b.city).toFixed(2)+'</b></div>';
  h+='<div class="kv"><span>آخر يوم</span><b class="'+(L&&L.rev-L.cost>=0?'good':'bad')+'">'+(L?((L.rev-L.cost>=0?'+':'')+fmt(L.rev-L.cost)+' ج • إشغال '+Math.round(L.occ*100)+'%'):'لسه')+'</b></div>';
  h+='<div class="kv"><span>إجمالي أرباح الفرع</span><b class="'+(b.tot>=0?'good':'bad')+'">'+(b.tot>=0?'+':'')+fmt(b.tot)+' ج</b></div></div>';
  return h;
@@ -600,7 +615,7 @@ function nightSummary(){
   '<div class="kv"><span>الصافي</span><b class="'+(net+brNet>=0?'good':'bad')+'">'+(net+brNet>=0?'+':'')+fmt(net+brNet)+' ج</b></div>'+
   '<div class="kv"><span>نزلاء اتخدموا</span><b>'+S.stats.guestsServed+'</b></div>'+
   '<div class="kv"><span>نزلاء زعلوا ومشيوا</span><b>'+S.stats.angry+'</b></div>'+
-  '<div class="mut" style="margin:8px 0">التقييم: <span class="stars">'+starsStr()+'</span></div>'+
+  '<div class="mut" style="margin:8px 0">التقييم: <span class="stars">'+starsStr()+'</span> • الموسم: '+curSeason().name+' (فاضل '+seasonDaysLeft()+' يوم)</div>'+
   '<button class="btn" id="ns_ok">'+(meetDue?'لاجتماع مجلس الإدارة ←':'ابدأ يوم جديد')+'</button>');
  S.stats.roomsInc=0;S.stats.eventInc=0;S.stats.fnbInc=0;S.stats.guestsServed=0;S.stats.angry=0;S.stats.eventsDone=0;
  $('ns_ok').onclick=()=>{closeModal();if(meetDue)boardMeeting();else refreshUI();};
@@ -655,6 +670,7 @@ function tick(dt){
  if(S.t>=1){
   S.t-=1; S.day++;
   nightSummary();
+  if((S.day-1)%SEASON_LEN===0)setTimeout(()=>toast(curSeason().icon+' دخلنا موسم '+curSeason().name+': '+curSeason().tip,4500),600);
   scheduleDay();
   save();
  }
@@ -760,6 +776,7 @@ function deptCard(k){
 }
 function refreshUI(){
  $('s_money').textContent=fmt(S.money)+' ج';
+ {const se=curSeason();const nx=SEASONS[(seasonIdx(S.day)+1)%4];$('seasoncard').innerHTML='<h3>'+se.icon+' موسم '+se.name+' <span class="mut">(فاضل '+seasonDaysLeft()+' يوم)</span></h3><div class="mut">'+se.tip+' • الجاي: '+nx.icon+' '+nx.name+'</div><div class="mut">تأثير على الفندق: نزلاء x'+se.main.toFixed(2)+(S.branches.length?' • '+S.branches.map(b=>b.name.replace("فرع ","")+' x'+seasonMul(b.city).toFixed(2)).join(' • '):'')+'</div>';}
  $('s_stars').textContent=starsStr();
  $('s_price').textContent=fmt(S.price);
  const counts={ready:0,occupied:0,dirty:0,cleaning:0,broken:0};
