@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script>window.BUILD_ID="64";window.BUILD_LABEL="بيلد 64 • برج أطول: دورين زيادة";</script>
+<script>window.BUILD_ID="65";window.BUILD_LABEL="بيلد 65 • 18 أوضة حقيقية على 3 أدوار";</script>
 <script>
 (function(){
 window.__errShown=false;
@@ -223,10 +223,11 @@ body.fs3d #gl3dhint{top:14px}
 <script>
 "use strict";
 // ============ المدير العام — بيلد 1 ============
-const SAVE_KEY='masiretFunduq_v1';
+const SAVE_KEY='masiretFunduq_t64', OLD_SAVE_KEY='masiretFunduq_v1'; // b64 test build saves separately so build 1 (root) is never touched
+const ROOMS0=18, FLOORMUL=f=>1+0.25*f, rmul=id=>FLOORMUL(Math.floor(id/6));
 const DAY_LEN=150;
 const START_HOUR=8;
-const MAX_ROOMS=12;
+const MAX_ROOMS=30;
 const FIRST=['أحمد','محمد','محمود','مصطفى','كريم','تامر','هشام','شريف','وليد','ياسر','عمرو','حسن','إبراهيم','سيد','باهي','رامي'];
 const FEM_NAMES=new Set(['سارة','منى','هبة','دينا','آية','نورهان','رنا','مريم','سلمى','ياسمين','أسماء','فاطمة']);
 function fixFemaleNames(){
@@ -264,7 +265,7 @@ let speed=1, lastTs=0;
 
 function freshState(name){return {
  v:2, name:name||'فندق النيل', money:25000, rep:1.0, day:1, t:0.02, price:450,
- rooms:mkRooms(6), rtier:1, htier:1,
+ rooms:mkRooms(ROOMS0), rtier:1, htier:1,
  depts:{reception:{head:null,workers:0},hk:{head:null,workers:0},fnb:{head:null},events:{head:null},maint:{head:null}},
  dirs:{reception:'normal',hk:'normal',fnb:'normal',events:'normal',maint:'normal',policy:'normal'},
  week:{rev:0,wages:0,guests:0,angry:0,eventsDone:0,startMoney:25000},
@@ -275,7 +276,7 @@ function freshState(name){return {
 };}
 function mkRooms(n){const r=[];for(let i=0;i<n;i++)r.push({id:i,status:'ready',guest:null,nights:0,orgNights:0,cleanT:0,fixT:0});return r;}
 function save(){try{if(S)localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(_){}}
-function loadSave(){try{const j=JSON.parse(localStorage.getItem(SAVE_KEY));if(j&&j.v===2&&Array.isArray(j.rooms)&&j.depts&&j.dirs)return j;}catch(_){}return null;}
+function loadSave(){try{let raw=localStorage.getItem(SAVE_KEY),fromOld=false;if(!raw){raw=localStorage.getItem(OLD_SAVE_KEY);fromOld=true;}const j=JSON.parse(raw);if(j&&j.v===2&&Array.isArray(j.rooms)&&j.depts&&j.dirs){while(j.rooms.length<ROOMS0)j.rooms.push({id:j.rooms.length,status:'ready',guest:null,nights:0,orgNights:0,cleanT:0,fixT:0});return j;}}catch(_){}return null;}
 function fixState(){if(!S.branches)S.branches=[];if(!S.inbox)S.inbox=[];if(!S.log)S.log=[];if(!S.hr)S.hr={head:null,cands:null};if(!S.perks)S.perks={};if(!S.nid)S.nid=1;}
 function adoptSave(j){S=j;fixState();fixFemaleNames();}
 
@@ -309,12 +310,12 @@ function genCands(k){
 
 // ---------- layout ----------
 function layout(){
- const cols=6, rows=Math.ceil(S.rooms.length/cols);
+ const cols=6, rows=window.__GL3?1:Math.ceil(S.rooms.length/cols);
  const rw=86, rh=64, gap=14, x0=60, y0=48;
  const R=[];
  for(let i=0;i<S.rooms.length;i++){
   const c=i%cols, r=Math.floor(i/cols);
-  R.push({x:x0+c*(rw+gap), y:y0+r*(rh+gap), w:rw, h:rh});
+  R.push({x:x0+c*(rw+gap), y:y0+(window.__GL3?0:r)*(rh+gap), w:rw, h:rh});
  }
  return {rooms:R, hall:{x:60,y:y0+rows*(rh+gap)+18,w:280,h:120},
          lobby:{x:360,y:y0+rows*(rh+gap)+18,w:300,h:120},
@@ -337,7 +338,7 @@ function stepWalkers(dt){
 function scheduleDay(){
  S.arrivals=[];
  const cap=S.rooms.length;
- let n=clamp(Math.round((2+S.rep*1.4+headSkill('reception')*0.6+S.depts.reception.workers*0.8+(S.dirs.reception==='market'?2.5:0)+rnd(0,2))*seasonMul('main')*(S.perks.recepBoostUntil>=S.day?1.25:1)),1,cap+2);
+ let n=clamp(Math.round((2+S.rep*1.4+headSkill('reception')*0.6+S.depts.reception.workers*0.8+(S.dirs.reception==='market'?2.5:0)+rnd(0,2))*seasonMul('main')*(S.perks.recepBoostUntil>=S.day?1.25:1)*(1+0.35*(cap/6-1))),1,cap+2);
  for(let i=0;i<n;i++)S.arrivals.push({t:rnd(0.08,0.78),name:gname(),nights:ri(1,3),state:'pending',wait:0});
  S.arrivals.sort((a,b)=>a.t-b.t);
  if(!S.hall.offer&&!S.hall.event&&S.day>=S.hall.nextOfferDay) genOffer();
@@ -449,9 +450,10 @@ function tryArrivals(dt){
   }
   if(a.state==='waiting'){
    a.wait+=dt;
-   const room=S.rooms.find(r=>r.status==='ready');
    const wl=willingness()*(a.half?0.5:1);
-   const accepts=S.price<=wl*rnd(0.85,1.25);
+   const rr0=rnd(0.85,1.25);
+   const room=S.rooms.find(r=>r.status==='ready'&&S.price*rmul(r.id)<=wl*rr0);
+   const accepts=!!room;
    if(room&&accepts){
     room.status='occupied'; room.guest=a; room.nights=a.nights; room.orgNights=a.nights; a.state='in';
     const rl=L.rooms[room.id];
@@ -475,7 +477,7 @@ function doCheckouts(){
   if(r.status==='occupied'){
    r.nights--;
    if(r.nights<=0){
-    const payTotal=Math.round(S.price*(1+0.35*(S.rtier-1))*((r.guest&&r.guest.half)?0.5:1)*(r.orgNights||1));
+    const payTotal=Math.round(S.price*rmul(r.id)*(1+0.35*(S.rtier-1))*((r.guest&&r.guest.half)?0.5:1)*(r.orgNights||1));
     S.money+=payTotal; S.stats.roomsInc+=payTotal;
     if(Math.random()<(S.dirs.hk==='quality'?0.9:0.75))S.rep=clamp(S.rep+0.04,0,5);
     r.guest=null; r.nights=0; r.orgNights=0;
@@ -1078,7 +1080,7 @@ if(sv)setTimeout(()=>{if(!S)startGame(sv);},700);
 window.GAME={openOffice,get S(){return S;},start:(n)=>startGame(freshState(n)),setSpeed:v=>{speed=v;syncSpd();},save,refresh:()=>refreshUI()};
 </script>
 <script type="module">
-const P=["b64p00.js", "b64p01.js", "b64p02.js", "b64p03.js", "b64p04.js", "b64p05.js", "b64p06.js", "b64p07.js", "b64p08.js", "b64p09.js", "b64p10.js"];
+const P=["b65p00.js", "b65p01.js", "b65p02.js", "b65p03.js", "b65p04.js", "b65p05.js", "b65p06.js", "b65p07.js", "b65p08.js", "b65p09.js", "b65p10.js"];
 const T=await Promise.all(P.map(p=>fetch("./"+p,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("part "+p);return r.text();})));
 await import(URL.createObjectURL(new Blob([T.map((x,i)=>i<T.length-1?x.slice(0,-1):x).join("")],{type:"text/javascript"})));
 </script>
