@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
-<script>window.BUILD_ID="72";window.BUILD_LABEL="بيلد 72 • سيارات وشجيرات وسطح الأجنحة";</script>
+<script>window.BUILD_ID="73";window.BUILD_LABEL="بيلد 73 • توازن الأدوار العليا";</script>
 <script>
 (function(){
 window.__errShown=false;
@@ -452,7 +452,7 @@ function tryArrivals(dt){
    a.wait+=dt;
    const wl=willingness()*(a.half?0.5:1);
    const rr0=rnd(0.85,1.25);
-   const room=S.rooms.find(r=>r.status==='ready'&&S.price*rmul(r.id)<=wl*rr0);
+   const room=S.rooms.find(r=>r.status==='ready'&&S.price<=wl*rr0*(1+0.12*Math.floor(r.id/6)));
    const accepts=!!room;
    if(room&&accepts){
     room.status='occupied'; room.guest=a; room.nights=a.nights; room.orgNights=a.nights; a.state='in';
@@ -1080,7 +1080,7 @@ if(sv)setTimeout(()=>{if(!S)startGame(sv);},700);
 window.GAME={openOffice,get S(){return S;},start:(n)=>startGame(freshState(n)),setSpeed:v=>{speed=v;syncSpd();},save,refresh:()=>refreshUI()};
 </script>
 <script type="module">
-const P=["b72p00.js", "b72p01.js", "b72p02.js", "b72p03.js", "b72p04.js", "b72p05.js", "b72p06.js", "b72p07.js", "b72p08.js", "b72p09.js", "b72p10.js"];
+const P=["b73p00.js", "b73p01.js", "b73p02.js", "b73p03.js", "b73p04.js", "b73p05.js", "b73p06.js", "b73p07.js", "b73p08.js", "b73p09.js", "b73p10.js"];
 const T=await Promise.all(P.map(p=>fetch("./"+p,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("part "+p);return r.text();})));
 await import(URL.createObjectURL(new Blob([T.map((x,i)=>i<T.length-1?x.slice(0,-1):x).join("")],{type:"text/javascript"})));
 </script>
